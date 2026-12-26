@@ -3,7 +3,7 @@
  * @brief Prédiction de vie résiduelle des batteries — v1.5.0
  * @author FOURNET Olivier (olivier.fournet@free.fr)
  * @license GPL-3.0
- * @version 1.5.0
+ * @version 1.5.1
  * @date 2026-10-24
  *
  * Ajouts v1.2.0 :
@@ -45,7 +45,7 @@
 #define BATTERY_LIFE_PREDICTOR_H
 
 // Version de la librairie (source UNIQUE — agrégée par src/liste_lib.h)
-#define __BATTERYLIFEPREDICTOR_H_VERSION__ "1.5.0"
+#define __BATTERYLIFEPREDICTOR_H_VERSION__ "1.5.1"
 
 #include <Arduino.h>
 

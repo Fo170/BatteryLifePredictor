@@ -1,5 +1,19 @@
 # Changelog - BatteryLifePredictor
 
+## [1.5.1] - 2026-12-26 — `atmelsam` déclaré dans `platforms`
+
+### Corrigé
+
+- `library.json` : ajout de **`atmelsam`** à la liste `platforms`, qui en
+  comptait six sur sept (`atmelavr`, `espressif32`, `espressif8266`,
+  `ststm32`, `teensy`, `raspberrypi`). En `lib_compat_mode = strict`,
+  PlatformIO excluait la librairie du graphe sur une carte SAMD et la
+  compilation échouait sur `BatteryLifePredictor.h: No such file or directory`
+  — mesuré sur `zero` (SAMD21).
+
+Aucune modification de code : le header est inchangé hormis son numéro de
+version.
+
 ## [1.5.0] - 2026-10-24
 
 ### ✨ Added — recalage de l'usure initiale sur une mesure
