@@ -1,7 +1,7 @@
 # BatteryLifePredictor
 
 > **Prédiction de vie résiduelle des batteries** — Header-only C++ pour Arduino / ESP32 / ARM  
-> Version **1.2.1** | Licence **GPL-3.0** | Auteur **FOURNET Olivier**
+> Version **1.6.1** | Licence **GPL-3.0** | Auteur **FOURNET Olivier**
 
 ---
 
