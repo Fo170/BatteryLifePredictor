@@ -45,7 +45,7 @@
 #define BATTERY_LIFE_PREDICTOR_H
 
 // Version de la librairie (source UNIQUE — agrégée par src/liste_lib.h)
-#define __BATTERYLIFEPREDICTOR_H_VERSION__ "1.6.0"
+#define __BATTERYLIFEPREDICTOR_H_VERSION__ "1.6.1"
 
 #include <Arduino.h>
 
@@ -165,7 +165,7 @@ struct Kalman1DState {
  */
 struct BatteryLifeState {
     uint32_t magic;               // 0x424C5032 ('BLP2')
-    uint16_t version;             // 3
+    uint16_t version;             // 4
 
     // --- Comptage classique ---
     float    efc_total;
@@ -704,6 +704,7 @@ public:
     // Conservé (info) : cycles restants à un DOD donné d'après la capacité neuve.
     float getRemainingCycles(float dod, float temperature) const {
         if (!_params) return 0.0f;
+        if (!(dod > 0.0f) || !isfinite(dod)) return 0.0f;   // garde : 100/dod
         float N_total = getNominalCyclesAtDOD(dod, temperature);
         float N_consumed = _state.efc_total * (100.0f / dod);
         return max(N_total - N_consumed, 0.0f);
@@ -770,7 +771,7 @@ public:
         float N = N0 * expf(-k * dod);
         float T = temperature + 273.15f;
         float T_ref = 298.15f;
-        float temp_factor = expf(-Ea * 1000.0f / BLP_R * (1.0f / T - 1.0f / T_ref));
+        float temp_factor = expf(Ea * 1000.0f / BLP_R * (1.0f / T - 1.0f / T_ref));
         N *= temp_factor;
         if (pgm_read_byte(&_params->has_sulfatation) && temperature > 25.0f) {
             float vh = pgm_read_float(&_params->temp_vanthoff);
@@ -1050,6 +1051,7 @@ private:
     void accumulateTime(float dt_hours) {
         _secondsCarry += dt_hours * 3600.0f;
         if (_secondsCarry >= 1.0f) {
+            if (_secondsCarry > 4294967295.0f) _secondsCarry = 4294967295.0f;  // garde cast
             uint32_t whole = (uint32_t)_secondsCarry;
             _state.timestamp_hours += whole;
             _secondsCarry -= (float)whole;
@@ -1060,6 +1062,7 @@ private:
     void addHours(uint32_t& counter, float& frac, float dt_hours) {
         frac += dt_hours;
         if (frac >= 1.0f) {
+            if (frac > 4294967295.0f) frac = 4294967295.0f;  // garde cast
             uint32_t whole = (uint32_t)frac;
             counter += whole;
             frac -= (float)whole;

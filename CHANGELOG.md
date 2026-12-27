@@ -1,5 +1,17 @@
 # Changelog - BatteryLifePredictor
 
+## [1.6.1] - 2026-12-27 — robustesse (signe Arrhenius, version, division, cast)
+
+### Corrigé
+
+- `getNominalCyclesAtDOD()` : **signe Arrhenius inversé** — `temp_factor` était `> 1`
+  à chaud, donc le nombre de cycles **augmentait** avec la température (contraire à
+  la physique). Corrigé en facteur `< 1` : la durée de vie cyclique diminue à chaud.
+- Commentaire du champ `version` : `// 3` → `// 4` (aligné sur `resetState`/`setState`).
+- `getRemainingCycles()` : garde `dod > 0 && isfinite` (sinon `100/dod` → Inf/NaN).
+- `accumulateTime()` / `addHours()` : clamp avant cast `(uint32_t)` (UB float→uint32
+  via `simulateOneCycle` avec un grand `dt_hours`).
+
 ## [1.6.0] - 2026-12-27 — accélération calendaire par technologie
 
 ### Ajouté
