@@ -3,7 +3,7 @@
  * @brief Prédiction de vie résiduelle des batteries — v1.5.0
  * @author FOURNET Olivier (olivier.fournet@free.fr)
  * @license GPL-3.0
- * @version 1.5.1
+ * @version 1.6.0
  * @date 2026-10-24
  *
  * Ajouts v1.2.0 :
@@ -45,7 +45,7 @@
 #define BATTERY_LIFE_PREDICTOR_H
 
 // Version de la librairie (source UNIQUE — agrégée par src/liste_lib.h)
-#define __BATTERYLIFEPREDICTOR_H_VERSION__ "1.5.1"
+#define __BATTERYLIFEPREDICTOR_H_VERSION__ "1.6.0"
 
 #include <Arduino.h>
 
@@ -540,12 +540,33 @@ public:
     // ============================================================
     // v1.3.0 : USURE (calendaire plancher + cycles réels)
     // ============================================================
+    // v1.6.0 — accélération calendaire PAR TECHNOLOGIE (briques branchées) :
+    //   • lithium : SEI f(T, SoC) — `techSeiRate` (le calendaire ne dépendait
+    //     que de T) ;
+    //   • plomb   : PSoC × corrosion — `tech_Pb_psocFactor` ×
+    //     `tech_Pb_corrosionRate` ;
+    //   • sinon   : plancher Q10 (T seule), inchangé.
+    // Au point de référence (25 °C, 50 % SoC, plomb récemment égalisé) le
+    // facteur vaut 1,0 : le comportement par défaut est conservé.
+    float calendarAcceleration() const {
+        const BatteryTech t = (BatteryTech)_tech;
+        if (techIsLithium(t)) {
+            const float s = (_state.last_soc >= 0.0f) ? _state.last_soc : 50.0f;
+            return techSeiRate(t, _temp, s);
+        }
+        if (techUsesGassing(t)) {   // plomb (FLOODED, AGM, GEL, PBC)
+            return tech_Pb_psocFactor((float)_state.hours_in_psoc,
+                                      (float)_state.hours_since_eq)
+                 * tech_Pb_corrosionRate(_temp);
+        }
+        float q10 = (BLP_CAL_Q10 > 1.0f) ? BLP_CAL_Q10 : 2.0f;
+        return powf(q10, (_temp - 25.0f) / 10.0f);
+    }
+
     float wearCalendar() const {
         float days = (float)_state.timestamp_hours / 86400.0f;
         float life = (BLP_CALENDAR_LIFE_DAYS > 0.0f) ? BLP_CALENDAR_LIFE_DAYS : 3650.0f;
-        float q10  = (BLP_CAL_Q10 > 1.0f) ? BLP_CAL_Q10 : 2.0f;
-        float temp_f = powf(q10, (_temp - 25.0f) / 10.0f);
-        return (days / life) * temp_f;
+        return (days / life) * calendarAcceleration();
     }
     float wearCycle() const { return _state.wear_cycle; }
     float wearTotal() const {

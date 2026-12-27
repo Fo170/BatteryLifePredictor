@@ -1,5 +1,22 @@
 # Changelog - BatteryLifePredictor
 
+## [1.6.0] - 2026-12-27 — accélération calendaire par technologie
+
+### Ajouté
+
+- `calendarAcceleration()` : l'accélération du vieillissement **calendaire**
+  dépend désormais de la technologie, au lieu d'un plancher Q10 (température
+  seule) :
+  - **lithium** : `techSeiRate(T, SoC)` — le calendaire tenait compte de T mais
+    ignorait le SoC ;
+  - **plomb** : `tech_Pb_psocFactor(hours_in_psoc, hours_since_eq)` ×
+    `tech_Pb_corrosionRate(T)` — PSoC et corrosion de grille ;
+  - **sinon** : plancher Q10 inchangé.
+- Au point de référence (25 °C, 50 % SoC, plomb récemment égalisé) le facteur
+  vaut 1,0 : le comportement par défaut est conservé.
+
+`wearCalendar()` délègue à `calendarAcceleration()`.
+
 ## [1.5.1] - 2026-12-26 — `atmelsam` déclaré dans `platforms`
 
 ### Corrigé
